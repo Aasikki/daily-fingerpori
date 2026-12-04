@@ -1,7 +1,7 @@
 {
   "domain": "daily_fingerpori",
   "name": "Daily Fingerpori",
-  "categories": ["media_entertainment"]
+  "categories": ["media_entertainment"],
   "codeowners": ["@Aasikki"],
   "config_flow": true,
   "dependencies": [],
