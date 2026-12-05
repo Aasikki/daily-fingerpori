@@ -46,4 +46,4 @@ After setting up the integration, you should find an integration called `Daily F
 <br>
 <br>
 
-<img width="611" height="376" alt="kuva" src="https://github.com/user-attachments/assets/0fce2824-778c-4987-bf5d-79ac0dc0d7a2" />
+![image](https://github.com/user-attachments/assets/0fce2824-778c-4987-bf5d-79ac0dc0d7a2)
