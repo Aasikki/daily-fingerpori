@@ -36,28 +36,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     os.makedirs(os.path.dirname(image_path), exist_ok=True)
 
     async def update_image():
-        """Download latest comic from RSS feed with retries and timeout.
+        """Download latest comic from RSS feed with timeout.
         If download fails, keep existing file (do not overwrite with empty data)."""
         timeout = aiohttp.ClientTimeout(total=30)
-        max_retries = 3
         try:
             async with aiohttp.ClientSession() as session:
-                # Fetch RSS feed (with retries)
-                text = None
-                for attempt in range(1, max_retries + 1):
-                    try:
-                        async with session.get(FEED_URL, timeout=timeout) as resp:
-                            if resp.status != 200:
-                                _LOGGER.warning("Failed to fetch feed (attempt %s): HTTP %s", attempt, resp.status)
-                                raise aiohttp.ClientError(f"HTTP {resp.status}")
-                            text = await resp.text()
-                            break
-                    except (aiohttp.ClientError, asyncio.TimeoutError, socket.gaierror) as err:
-                        _LOGGER.debug("Feed fetch attempt %s failed: %s", attempt, err)
-                        if attempt < max_retries:
-                            await asyncio.sleep(2 ** (attempt - 1))
-                        else:
-                            _LOGGER.warning("Failed to fetch feed after %s attempts: %s", max_retries, err)
+                # Fetch the feed once per coordinator refresh.
+                try:
+                    async with session.get(FEED_URL, timeout=timeout) as resp:
+                        if resp.status != 200:
+                            _LOGGER.warning("Failed to fetch feed: HTTP %s", resp.status)
+                            return None
+                        text = await resp.text()
+                except (aiohttp.ClientError, asyncio.TimeoutError, socket.gaierror) as err:
+                    _LOGGER.warning("Failed to fetch feed: %s", err)
+                    return None
+
                 if not text:
                     _LOGGER.debug("Keeping existing image file (no new feed content).")
                     return None
@@ -98,23 +92,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
                     _LOGGER.warning("No image URL found in latest feed item")
                     return None
 
-                # Download the image (with retries)
-                data = None
-                for attempt in range(1, max_retries + 1):
-                    try:
-                        async with session.get(img_url, timeout=timeout) as resp:
-                            if resp.status == 200:
-                                data = await resp.read()
-                                break
-                            else:
-                                _LOGGER.warning("Failed to download image (attempt %s): HTTP %s", attempt, resp.status)
-                                raise aiohttp.ClientError(f"HTTP {resp.status}")
-                    except (aiohttp.ClientError, asyncio.TimeoutError, socket.gaierror) as err:
-                        _LOGGER.debug("Image download attempt %s failed: %s", attempt, err)
-                        if attempt < max_retries:
-                            await asyncio.sleep(2 ** (attempt - 1))
-                        else:
-                            _LOGGER.warning("Failed to download image after %s attempts: %s", max_retries, err)
+                # Download the image once per coordinator refresh.
+                try:
+                    async with session.get(img_url, timeout=timeout) as resp:
+                        if resp.status != 200:
+                            _LOGGER.warning("Failed to download image: HTTP %s", resp.status)
+                            return None
+                        data = await resp.read()
+                except (aiohttp.ClientError, asyncio.TimeoutError, socket.gaierror) as err:
+                    _LOGGER.warning("Failed to download image: %s", err)
+                    return None
 
                 if data:
                     # Write file on executor to avoid blocking the event loop
@@ -125,8 +112,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
                         "image_data": data,
                         "pub_date": pub_date_str,
                     }
-                else:
-                    _LOGGER.debug("Keeping existing image file (download failed).")
+                _LOGGER.debug("Keeping existing image file (download failed).")
         except Exception as e:
             _LOGGER.warning("Failed to download Fingerpori comic: %s", e)
         return None
