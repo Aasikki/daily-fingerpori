@@ -14,7 +14,7 @@ Toimii parhaiten tekemäni sarjakuva-kortin kanssa: https://github.com/Aasikki/c
     
  2. Asennuksen jälkeen ota integraatio käyttöön Home Assistantissa kohdasta: <br> `Asetukset -> Laitteet & palvelut -> Lisää integraatio -> Daily Fingerpori`.
     
- 3. Tässä kohtaa voit muuttaa sarjakuvan päivitysväliä (oletuksena suositus: 3 tuntia), <br> ja painaa "Lähetä", jonka jälkeen integraatio on käytössä!
+ 3. Tässä kohtaa voit muuttaa sarjakuvan päivitysväliä (oletuksena: 1 tunti), <br> ja painaa "Lähetä", jonka jälkeen integraatio on käytössä!
 
 ## Käyttö:
 Kun integraatio on otettu käyttöön, `Laitteet & palvelut` -sivulta pitäisi löytyä `Daily Fingerpori` -niminen integraatio, josta löydät sarjakuvan kuvaentiteettinä, sekä napin, josta sarjakuvan voi manuaalisesti päivittää.
@@ -35,7 +35,7 @@ Best when used together with my comic card: https://github.com/Aasikki/comic-car
     
  2. After installing, set up the integration in Home Assistant from: <br> `Settings -> Devices & services -> Add integration -> Daily Fingerpori`.
     
- 3. From here you can change the comic update interval (default recommendation: 3 hours), <br> and press "Submit", after which the integration is in use!
+ 3. From here you can change the comic update interval (default: 1 hour), <br> and press "Submit", after which the integration is in use!
 
 ## Usage:
 After setting up the integration, you should find an integration called `Daily Fingerpori` from the `Devices & services` -page, where you can find the comic as a picture entity, as well as a button for manually updating the comic.

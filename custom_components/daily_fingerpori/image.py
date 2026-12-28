@@ -107,7 +107,7 @@ async def async_setup_platform(
         _LOGGER,
         name="fingerpori_image",
         update_method=update_image,
-        update_interval=timedelta(hours=3),  # fallback for platform setup
+        update_interval=timedelta(hours=1),  # fallback for platform setup
     )
 
     await coordinator.async_refresh()

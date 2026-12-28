@@ -16,6 +16,8 @@ from .const import DOMAIN, CONF_REFRESH_INTERVAL, FILENAME, FEED_URL
 
 _LOGGER = logging.getLogger(__name__)
 
+PLATFORMS = ["image", "button"]
+
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # Helper to perform blocking file write on executor
@@ -133,9 +135,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         "image_path": image_path,
     }
     
-    await hass.config_entries.async_forward_entry_setups(entry, ["image", "button"])
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload the platforms for a config entry."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+
+    hass.data[DOMAIN].pop(entry.entry_id, None)
+    return True
+
+
 def get_refresh_interval(entry):
-    # Default to 3 hours if not set
-    return entry.options.get(CONF_REFRESH_INTERVAL, 3)
+    # Default to 1 hour if not set
+    return entry.options.get(CONF_REFRESH_INTERVAL, 1)
