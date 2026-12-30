@@ -14,7 +14,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.util import dt as dt_util
 
-from .const import FILENAME, FEED_URL, DEFAULT_NAME, DOMAIN
+from .const import (
+    FILENAME,
+    FEED_URL,
+    DEFAULT_NAME,
+    DOMAIN,
+    get_user_agent,
+)
 from .image_entity import FingerporiImage
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,13 +38,16 @@ async def async_setup_platform(
 ):
     image_path = hass.config.path(f"www/{FILENAME}")
     os.makedirs(os.path.dirname(image_path), exist_ok=True)
+    user_agent = get_user_agent(hass)
 
     async def update_image():
         """Download latest comic from RSS feed with timeout.
         If download fails, keep existing file (do not overwrite with empty data)."""
         timeout = aiohttp.ClientTimeout(total=30)
         try:
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(
+                headers={"User-Agent": user_agent}
+            ) as session:
                 try:
                     async with session.get(FEED_URL, timeout=timeout) as resp:
                         if resp.status != 200:

@@ -12,7 +12,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers import config_validation as cv
 
-from .const import DOMAIN, CONF_REFRESH_INTERVAL, FILENAME, FEED_URL
+from .const import (
+    DOMAIN,
+    CONF_REFRESH_INTERVAL,
+    FILENAME,
+    FEED_URL,
+    get_user_agent,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,13 +42,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     # Create coordinator here so both image and button platforms can access it
     image_path = hass.config.path(f"www/{FILENAME}")
     os.makedirs(os.path.dirname(image_path), exist_ok=True)
+    user_agent = get_user_agent(hass)
 
     async def update_image():
         """Download latest comic from RSS feed with timeout.
         If download fails, keep existing file (do not overwrite with empty data)."""
         timeout = aiohttp.ClientTimeout(total=30)
         try:
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(
+                headers={"User-Agent": user_agent}
+            ) as session:
                 # Fetch the feed once per coordinator refresh.
                 try:
                     async with session.get(FEED_URL, timeout=timeout) as resp:
