@@ -1,7 +1,7 @@
 # Repository Agent Guide
 
 ## Integration
-- Domain: `daily_fingerpori`; display name: `Daily Fingerpori`; version: `v1.1.6`.
+- Domain: `daily_fingerpori`; display name: `Daily Fingerpori`.
 - Manifest: `iot_class: cloud_polling`; no dependencies or Python requirements.
 - Architecture: Home Assistant `ConfigEntry`, user/options flows, and `DataUpdateCoordinator`.
 - Default refresh interval is 3 hours (configurable in entry options); the `button` platform can request an immediate refresh.
