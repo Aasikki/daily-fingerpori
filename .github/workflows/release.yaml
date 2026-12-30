@@ -14,32 +14,28 @@ jobs:
     steps:
       - uses: "actions/checkout@v7"
 
-      - name: Set manifest version from release name
+      - name: Set manifest version from release tag
         env:
-          RELEASE_NAME: ${{ github.event.release.name }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          VERSION="$RELEASE_NAME"
-          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release name: '$RELEASE_NAME' (expected vX.Y.Z or vX.Y.Z-prerelease)" >&2
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag: '$TAG' (expected vX.Y.Z or vX.Y.Z-prerelease)" >&2
             exit 1
           fi
-          python3 - "$VERSION" <<'PY'
+          python3 - "$TAG" <<'PY'
           import json
-          import re
           import sys
           from pathlib import Path
 
-          manifest = Path("custom_components/daily_fingerpori/manifest.json")
-          text = manifest.read_text()
-          json.loads(text)
-          updated, count = re.subn(
-              r'(?m)^(\s*"version"\s*:\s*")[^"]*(")',
-              lambda match: f'{match.group(1)}{sys.argv[1]}{match.group(2)}',
-              text,
-          )
-          if count != 1:
-              raise ValueError(f"Expected one manifest version field, found {count}")
-          manifest.write_text(updated)
+          manifests = sorted(Path("custom_components").glob("*/manifest.json"))
+          if len(manifests) != 1:
+              raise ValueError(f"Expected 1 manifest.json, found {len(manifests)}: {manifests}")
+          manifest = manifests[0]
+          data = json.loads(manifest.read_text(encoding="utf-8"))
+          if "version" not in data:
+              raise KeyError(f"Missing 'version' key in {manifest}")
+          data["version"] = sys.argv[1]
+          manifest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           PY
 
       - name: Build zip
@@ -61,4 +57,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" "${{ steps.zip.outputs.path }}" --clobber
-
